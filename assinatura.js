@@ -274,13 +274,20 @@ var IDG = (function () {
       "</tr></table>";
   }
 
-  // Duas colunas sem media query: blocos em linha com largura maxima. Em tela mais estreita que a soma
-  // das duas (celular) a segunda desce para baixo da primeira. Entre um bloco e outro nao pode haver
-  // espaco nem quebra de linha. O Outlook classico do Windows (motor do Word) nao entende bloco em
-  // linha: para ele vai uma tabela fixa, em comentario condicional.
+  // Duas colunas sem media query: duas tabelas alinhadas a esquerda (align="left"), cada uma com
+  // largura maxima. Onde cabem, ficam lado a lado, com o topo alinhado; em tela mais estreita que a
+  // soma das duas (celular) a da marca desce para baixo da pessoa.
+  // Ate 03/12/2026 eram blocos em linha (div inline-block). O editor do Outlook da web e do Outlook
+  // novo tira de todo div a largura e o alinhamento vertical: a coluna da pessoa encolhia ate o texto,
+  // a logo encostava nele e as duas alinhavam por baixo. De tabela ele mantem largura, largura maxima
+  // e o align. O Outlook classico do Windows (motor do Word) nao ve estas tabelas (comentario "se nao
+  // for mso"): para ele vai a tabela fixa de sempre, em comentario condicional.
   function blocoColuna(n) {
-    return '<div style="display:inline-block;vertical-align:top;width:100%;max-width:' + n + 'px;">';
+    return "<!--[if !mso]><!-->" + tabela('align="left" ', "width:100%;max-width:" + n + "px;") +
+      '<tr><td valign="top" style="padding:0;"><!--<![endif]-->';
   }
+
+  var FIM_BLOCO_COLUNA = "<!--[if !mso]><!--></td></tr></table><!--<![endif]-->";
 
   function celulaWord(n) {
     return '<td width="' + n + '" valign="top" style="width:' + n + 'px;padding:0;">';
@@ -326,9 +333,9 @@ var IDG = (function () {
       "</table>";
     colunas = "<!--[if mso]>" + tabela('width="' + soma + '" ', "width:" + soma + "px;") + "<tr>" +
       celulaWord(CFG.colPessoa) + "<![endif]-->" +
-      blocoColuna(CFG.colPessoa) + blocoPessoa(dentro) + "</div>" +
+      blocoColuna(CFG.colPessoa) + blocoPessoa(dentro) + FIM_BLOCO_COLUNA +
       "<!--[if mso]></td>" + celulaWord(CFG.colMarca) + "<![endif]-->" +
-      blocoColuna(CFG.colMarca) + marca + "</div>" +
+      blocoColuna(CFG.colMarca) + marca + FIM_BLOCO_COLUNA +
       "<!--[if mso]></td></tr></table><![endif]-->";
     partes = [
       // O Word nao entende largura maxima: para ele, uma tabela fixa em volta de tudo.
